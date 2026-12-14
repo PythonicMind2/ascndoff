@@ -1,0 +1,491 @@
+@import "tailwindcss";
+@import "./hero.css";
+
+/* ===========================================================================
+   ASCND — design tokens
+   Palette, type scale, spacing rhythm and motion curves live here and here
+   only. Every component composes these; no component hard-codes a hex value.
+   =========================================================================== */
+
+@theme {
+  /* --- Brand palette (from the ASCND brand brief) --- */
+  --color-ink: #050505;          /* matte black — page, hero and footer */
+  --color-cyan: #00c9e8;         /* primary accent, links, UI detail      */
+  --color-blue: #477bff;         /* gradient transition, secondary accent */
+  --color-purple: #7951f5;       /* gradient endpoint, selected highlight */
+  --color-gold: #d6b779;         /* restrained accent — micro labels only */
+  --color-chalk: #f5f5f5;        /* primary text on dark                  */
+
+  /* --- Derived surfaces: charcoal steps above matte black --- */
+  --color-surface-1: #0a0a0c;
+  --color-surface-2: #0f1013;
+  --color-surface-3: #16181d;
+  --color-surface-4: #1e2128;
+
+  /* --- Text ramp --- */
+  --color-muted: #9aa1ad;        /* body copy  — 7.8:1 on ink, 7.3:1 on surface-2 */
+  --color-faint: #7b818d;        /* captions   — 5.2:1 on ink, 4.5:1 on surface-3 */
+
+  /* --- Hairlines --- */
+  --color-line: rgba(245, 245, 245, 0.09);
+  --color-line-strong: rgba(245, 245, 245, 0.17);
+
+  /* --- Type --- */
+  --font-display: var(--font-space-grotesk), "Space Grotesk", system-ui, sans-serif;
+  --font-sans: var(--font-inter), "Inter", system-ui, sans-serif;
+  --font-accent: var(--font-sora), "Sora", system-ui, sans-serif;
+
+  /* --- Motion --- */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quint: cubic-bezier(0.83, 0, 0.17, 1);
+  --ease-swift: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* --- Layout --- */
+  --spacing-gutter: 1.5rem;
+  --breakpoint-xs: 26rem;
+}
+
+/* ===========================================================================
+   Base
+   =========================================================================== */
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    border-color: var(--color-line);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 6rem;
+  }
+
+  body {
+    background-color: var(--color-ink);
+    color: var(--color-chalk);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv05";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, h5 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+    color: var(--color-chalk);
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* A single, consistent focus treatment across the whole site. */
+  :focus-visible {
+    outline: 2px solid var(--color-cyan);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--color-cyan) 32%, transparent);
+    color: var(--color-chalk);
+  }
+
+  /* Firefox */
+  * {
+    scrollbar-color: var(--color-surface-4) var(--color-ink);
+    scrollbar-width: thin;
+  }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: var(--color-ink); }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-surface-4);
+    border-radius: 99px;
+    border: 2px solid var(--color-ink);
+  }
+  ::-webkit-scrollbar-thumb:hover { background: #2a2e37; }
+
+  /* Native disclosure marker removed; we draw our own. */
+  summary::-webkit-details-marker { display: none; }
+  summary { list-style: none; cursor: pointer; }
+}
+
+/* ===========================================================================
+   Composable utilities
+   =========================================================================== */
+
+@layer components {
+  /* --- Shell --------------------------------------------------------- */
+  .shell {
+    width: 100%;
+    max-width: 82.5rem;           /* 1320px */
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+  @media (min-width: 40rem)  { .shell { padding-inline: 2rem; } }
+  @media (min-width: 80rem)  { .shell { padding-inline: 2.5rem; } }
+
+  .shell-narrow {
+    width: 100%;
+    max-width: 52rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+  @media (min-width: 40rem) { .shell-narrow { padding-inline: 2rem; } }
+
+  /* Vertical rhythm — one knob for every section on the site. */
+  .section {
+    padding-block: 5rem;
+  }
+  @media (min-width: 48rem) { .section { padding-block: 7rem; } }
+  @media (min-width: 80rem) { .section { padding-block: 8.5rem; } }
+
+  .section-tight { padding-block: 4rem; }
+  @media (min-width: 48rem) { .section-tight { padding-block: 5.5rem; } }
+
+  /* --- Type helpers -------------------------------------------------- */
+  .t-display {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 0.98;
+    font-size: clamp(2.5rem, 1.6rem + 3.5vw, 4.5rem);
+  }
+
+  .t-h1 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.032em;
+    line-height: 1.03;
+    font-size: clamp(2.25rem, 1.4rem + 3.4vw, 4.25rem);
+  }
+
+  .t-h2 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.028em;
+    line-height: 1.08;
+    font-size: clamp(1.875rem, 1.3rem + 2.2vw, 3rem);
+  }
+
+  .t-h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.022em;
+    line-height: 1.18;
+    font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.625rem);
+  }
+
+  .t-lead {
+    font-size: clamp(1.0625rem, 1rem + 0.34vw, 1.3125rem);
+    line-height: 1.6;
+    color: var(--color-muted);
+  }
+
+  .t-body {
+    font-size: 1rem;
+    line-height: 1.75;
+    color: var(--color-muted);
+  }
+
+  .t-meta {
+    font-size: 0.75rem;
+    line-height: 1.5;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+
+  /* --- Brand gradient ------------------------------------------------- */
+  .grad-text {
+    background-image: linear-gradient(
+      100deg,
+      var(--color-cyan) 0%,
+      var(--color-blue) 48%,
+      var(--color-purple) 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    /* Keeps descenders from clipping in WebKit. */
+    padding-bottom: 0.08em;
+    margin-bottom: -0.08em;
+  }
+
+  .grad-rule {
+    height: 1px;
+    width: 100%;
+    background-image: linear-gradient(
+      90deg,
+      var(--color-cyan),
+      var(--color-blue) 45%,
+      var(--color-purple) 78%,
+      transparent
+    );
+  }
+
+  /* --- Surfaces ------------------------------------------------------- */
+  .panel {
+    position: relative;
+    background-color: var(--color-surface-1);
+    border: 1px solid var(--color-line);
+    border-radius: 1rem;
+  }
+
+  /* Interactive card: hairline brightens, surface lifts a step.
+     No glow, no drop shadow — per the brand rules. */
+  .card-interactive {
+    transition:
+      border-color 260ms var(--ease-swift),
+      background-color 260ms var(--ease-swift),
+      transform 260ms var(--ease-out-expo);
+  }
+  .card-interactive:hover,
+  .card-interactive:focus-within {
+    border-color: var(--color-line-strong);
+    background-color: var(--color-surface-2);
+    transform: translateY(-3px);
+  }
+
+  /* --- Buttons -------------------------------------------------------- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 999px;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 0.9375rem;
+    letter-spacing: -0.01em;
+    line-height: 1;
+    padding: 0.875rem 1.5rem;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color 220ms var(--ease-swift),
+      border-color 220ms var(--ease-swift),
+      color 220ms var(--ease-swift),
+      transform 220ms var(--ease-out-expo),
+      opacity 220ms var(--ease-swift);
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  .btn-primary {
+    color: var(--color-ink);
+    background-image: linear-gradient(
+      100deg,
+      var(--color-cyan) 0%,
+      var(--color-blue) 52%,
+      var(--color-purple) 100%
+    );
+    background-size: 160% 100%;
+    background-position: 0% 50%;
+    transition: background-position 460ms var(--ease-out-expo),
+                transform 220ms var(--ease-out-expo);
+  }
+  .btn-primary:hover:not(:disabled) { background-position: 100% 50%; }
+
+  .btn-secondary {
+    color: var(--color-chalk);
+    background-color: transparent;
+    border: 1px solid var(--color-line-strong);
+  }
+  .btn-secondary:hover:not(:disabled) {
+    border-color: color-mix(in oklab, var(--color-cyan) 55%, transparent);
+    background-color: var(--color-surface-2);
+  }
+
+  .btn-ghost {
+    color: var(--color-chalk);
+    background-color: var(--color-surface-3);
+    border: 1px solid var(--color-line);
+  }
+  .btn-ghost:hover:not(:disabled) { background-color: var(--color-surface-4); }
+
+  .btn-sm { padding: 0.625rem 1.125rem; font-size: 0.875rem; }
+
+  /* --- Inline link with an underline that draws in ------------------- */
+  .link-underline {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--color-chalk);
+    font-weight: 500;
+  }
+  .link-underline::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -3px;
+    height: 1px;
+    width: 100%;
+    background-image: linear-gradient(90deg, var(--color-cyan), var(--color-purple));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 380ms var(--ease-out-expo);
+  }
+  .link-underline:hover::after,
+  .link-underline:focus-visible::after { transform: scaleX(1); }
+
+  /* Arrow that nudges on hover */
+  .link-underline .arrow {
+    transition: transform 320ms var(--ease-out-expo);
+  }
+  .link-underline:hover .arrow { transform: translateX(3px); }
+
+  /* --- Eyebrow label (the one place champagne gold appears) ---------- */
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: var(--font-sans);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--color-gold);
+  }
+  .eyebrow::before {
+    content: "";
+    width: 1.5rem;
+    height: 1px;
+    background-color: currentColor;
+    opacity: 0.6;
+  }
+
+  /* --- Numbered index, used by pillars and process ------------------- */
+  .index-num {
+    font-family: var(--font-accent);
+    font-variant-numeric: tabular-nums;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    color: var(--color-faint);
+  }
+
+  /* --- Form controls -------------------------------------------------- */
+  .field-label {
+    display: block;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    color: var(--color-muted);
+    margin-bottom: 0.5rem;
+  }
+
+  .field {
+    width: 100%;
+    background-color: var(--color-surface-2);
+    border: 1px solid var(--color-line);
+    border-radius: 0.625rem;
+    padding: 0.8125rem 0.9375rem;
+    font-size: 0.9375rem;
+    font-family: var(--font-sans);
+    color: var(--color-chalk);
+    transition: border-color 200ms var(--ease-swift),
+                background-color 200ms var(--ease-swift);
+  }
+  .field::placeholder { color: var(--color-faint); }
+  .field:hover { border-color: var(--color-line-strong); }
+  .field:focus {
+    outline: none;
+    border-color: var(--color-cyan);
+    background-color: var(--color-surface-3);
+  }
+  .field:focus-visible { outline: none; }
+  .field[aria-invalid="true"] {
+    border-color: #ff6b6b;
+  }
+  select.field {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%239aa1ad' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.9375rem center;
+    padding-right: 2.5rem;
+  }
+  textarea.field { resize: vertical; min-height: 8rem; line-height: 1.6; }
+
+  .field-error {
+    display: block;
+    margin-top: 0.4375rem;
+    font-size: 0.8125rem;
+    color: #ff8d8d;
+  }
+
+  /* --- Decorative hairline grid, used sparingly as section framing --- */
+  .frame-grid {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(to right, var(--color-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--color-line) 1px, transparent 1px);
+    background-size: 6rem 6rem;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 40%, #000 20%, transparent 78%);
+    opacity: 0.55;
+  }
+}
+
+/* ===========================================================================
+   Scroll reveal — opt-in, JS adds [data-revealed]
+   =========================================================================== */
+
+@layer utilities {
+  [data-reveal] {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+      opacity 760ms var(--ease-out-expo),
+      transform 760ms var(--ease-out-expo);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+  [data-reveal][data-revealed="true"] {
+    opacity: 1;
+    transform: none;
+  }
+
+  .skip-link {
+    position: fixed;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 200;
+    transform: translateY(-160%);
+    transition: transform 200ms var(--ease-swift);
+  }
+  .skip-link:focus-visible { transform: translateY(0); }
+}
+
+/* ===========================================================================
+   Reduced motion — a single global override. Continuous motion stops,
+   transitions collapse, and every reveal resolves to its final state.
+   =========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
