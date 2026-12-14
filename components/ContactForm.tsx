@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import {
+  MIN_ELAPSED_MS,
   budgetRanges,
   serviceInterests,
   validateEnquiry,
@@ -53,8 +54,8 @@ export default function ContactForm({
       elapsed: Date.now() - mountedAt.current,
     };
 
-    // The same rules run on the server; this round just saves a request.
-    const { errors: clientErrors } = validateEnquiry(payload);
+    // The same rules run cleanly before hitting Netlify Forms.
+    const { errors: clientErrors, values } = validateEnquiry(payload);
     setErrors(clientErrors);
 
     if (hasErrors(clientErrors)) {
@@ -65,26 +66,42 @@ export default function ContactForm({
       return;
     }
 
+    // Silent success on spam traps so automated fillers don't burn form quota.
+    if (
+      payload.website.trim() !== "" ||
+      (Number.isFinite(payload.elapsed) &&
+        payload.elapsed > 0 &&
+        payload.elapsed < MIN_ELAPSED_MS)
+    ) {
+      setStatus("success");
+      formRef.current?.reset();
+      setErrors({});
+      return;
+    }
+
     setStatus("submitting");
 
     try {
-      const response = await fetch("/api/contact", {
+      const encoded = new URLSearchParams({
+        "form-name": "contact",
+        name: values.name,
+        email: values.email,
+        business: values.business,
+        service: values.service,
+        budget: values.budget,
+        message: values.message,
+        website: values.website,
+      }).toString();
+
+      const response = await fetch("/__forms.html", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: encoded,
       });
 
-      const result = (await response.json().catch(() => ({}))) as {
-        ok?: boolean;
-        errors?: FieldErrors;
-        message?: string;
-      };
-
-      if (!response.ok || !result.ok) {
-        if (result.errors) setErrors(result.errors);
+      if (!response.ok) {
         setFormError(
-          result.message ??
-            "Something went wrong sending that. Please try again, or email us directly.",
+          "Something went wrong sending that. Please try again, or email us directly.",
         );
         setStatus("error");
         return;
@@ -163,10 +180,13 @@ export default function ContactForm({
   return (
     <form
       ref={formRef}
+      name="contact"
+      method="POST"
       onSubmit={onSubmit}
       noValidate
       className="flex flex-col gap-6"
     >
+      <input type="hidden" name="form-name" value="contact" />
       {formError ? (
         <div
           role="alert"
