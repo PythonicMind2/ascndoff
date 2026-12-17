@@ -34,8 +34,8 @@ export const site = {
 /** Each entry carries its own verification flag so nothing unconfirmed ships. */
 export const contact = {
   email: {
-    value: "info.ascndai@gmail.com",
-    href: "mailto:info.ascndai@gmail.com",
+    value: "info@ascndai.com",
+    href: "mailto:info@ascndai.com",
     verified: true,
   },
   phone: {

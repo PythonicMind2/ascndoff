@@ -24,7 +24,7 @@ domain goes public.
 Transcribed from the business-card reference in the brief and currently
 marked `verified: false`:
 
-- **Email** — `info.ascndai@gmail.com` (`verified: true`)
+- **Email** — `info@ascndai.com` (`verified: true`)
 - **Phone** — `+91 83095 95385`
 - **Domain** — `ascndai.com`
 
